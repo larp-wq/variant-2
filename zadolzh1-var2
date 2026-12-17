@@ -1,0 +1,70 @@
+# Задание: проверка строки на палиндром.
+# Строка читается одинаково слева направо и справа налево.
+# Вариант 2. Программа содержит три разных способа решения:
+# 1) через срез строки;
+# 2) два указателя;
+# 3) рекурсия.
+
+
+def clean(s: str) -> str:
+    """Убирает всё, кроме букв и цифр, и приводит к нижнему регистру."""
+    return ''.join(ch.lower() for ch in s if ch.isalnum())
+
+
+def is_palindrome_slice(s: str) -> bool:
+    """Способ 1: сравнение строки с её перевёрнутой копией (срез)."""
+    cleaned = clean(s)
+    return cleaned == cleaned[::-1]
+
+
+def is_palindrome_pointers(s: str) -> bool:
+    """Способ 2: сравнение символов с начала и конца (два указателя)."""
+    cleaned = clean(s)
+    left, right = 0, len(cleaned) - 1
+    while left < right:
+        if cleaned[left] != cleaned[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+
+def is_palindrome_recursion(s: str) -> bool:
+    """Способ 3: рекурсивная проверка крайних символов."""
+    cleaned = clean(s)
+    return _check(cleaned)
+
+
+def _check(s: str) -> bool:
+    if len(s) <= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return _check(s[1:-1])
+
+
+def main() -> None:
+    s = input("Введите строку: ")
+    r1 = is_palindrome_slice(s)
+    r2 = is_palindrome_pointers(s)
+    r3 = is_palindrome_recursion(s)
+
+    print("Способ 1 (срез):", "палиндром" if r1 else "не палиндром")
+    print("Способ 2 (два указателя):", "палиндром" if r2 else "не палиндром")
+    print("Способ 3 (рекурсия):", "палиндром" if r3 else "не палиндром")
+
+    if r1 == r2 == r3:
+        print("Итог: все три способа дают одинаковый ответ")
+    else:
+        print("Итог: результаты способов разошлись — проверьте ввод")
+
+
+if __name__ == "__main__":
+    # Небольшие тесты: все три способа должны давать одинаковый результат
+    tests = ["казак", "А роза упала на лапу Азора", "привет", "", "12321"]
+    for t in tests:
+        assert (is_palindrome_slice(t)
+                == is_palindrome_pointers(t)
+                == is_palindrome_recursion(t))
+
+    main()
